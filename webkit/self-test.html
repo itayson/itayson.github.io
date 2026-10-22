@@ -21,18 +21,21 @@
 <div class="action-group"><a class="action-link" href="diagnostics.html">Diagnostics</a><a class="action-link" href="index.html">Return to host</a></div>
 </main>
 </div>
-<script src="host-config.js?v=20260906-22"></script>
+<script src="host-config.js?v=20261022-01"></script>
 <script>
 (function(){
 "use strict";
 var config=window.TaysonHostConfig;
 var summary=document.getElementById("summary");
 var box=document.getElementById("checks");
+var manual="";
+try{manual=window.sessionStorage.getItem("tayson_manual_fw")||"";}catch(e){}
+if(manual&&(!config||!config.manualFirmware||!config.manualFirmware[manual]))manual="";
 var m=(navigator.userAgent||"").match(/PlayStation 4[ \/](\d+)\.(\d+)/i);
-var fw=m?m[1]+"."+m[2]:"";
+var fw=manual||(m?m[1]+"."+m[2]:"");
 var route=config&&config.resolveRoute?config.resolveRoute(fw):null;
 var payloadLabel=config&&config.payload?config.payload.label:"GoldHEN";
-var common=["host-config.js?v=20260906-22","router.js?v=20260906-22"];
+var common=["host-config.js?v=20261022-01","router.js?v=20261022-01"];
 var familyFiles={
  psfree:["vendor/psfree/alert.mjs","vendor/psfree/psfree.mjs","vendor/psfree/lapse.mjs","payload.bin"],
  css:["vendor/css/src/main.js","vendor/css/src/ps4/constants.js","vendor/css/src/lapse.js","vendor/css/src/payload.bin"],

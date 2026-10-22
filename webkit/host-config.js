@@ -7,7 +7,7 @@
         return (parseInt(m[1], 10) * 100) + parseInt(m[2], 10);
     }
     var cfg = {
-        release: "20260906-22",
+        release: "20261022-01",
         maxRepairAttempts: 2,
         runtimeProfile: "low-memory",
         payload: {
@@ -29,10 +29,32 @@
             { min: 1000, max: 1102, verified: true, family: "css" }
         ],
         families: {
-            psfree: { label: "PSFree + Lapse", entry: "vendor/psfree/alert.mjs", cachePage: "cache_psfree.html?v=20260906-22", manifest: "psfree.manifest", cacheKey: "tayson_cache_psfree_build", cacheBuild: "20260906-PS10" },
-            css: { label: "CSSFontFace + Lapse", entry: "vendor/css/src/main.js", cachePage: "cache_css.html?v=20260906-22", manifest: "css.manifest", cacheKey: "tayson_cache_css_build", cacheBuild: "20260906-C10" },
-            lapse: { label: "Lapse", entry: "chain_lapse.js", cachePage: "cache_lapse.html?v=20260906-22", manifest: "lapse.manifest", cacheKey: "tayson_cache_lapse_build", cacheBuild: "20260906-L12" },
-            poops: { label: "Poops", entry: "chain_poops.js", cachePage: "cache_poops.html?v=20260906-22", manifest: "poops.manifest", cacheKey: "tayson_cache_poops_build", cacheBuild: "20260906-P12" }
+            psfree: { label: "PSFree + Lapse", entry: "vendor/psfree/alert.mjs", cachePage: "cache_psfree.html?v=20261022-01", manifest: "psfree.manifest", cacheKey: "tayson_cache_psfree_build", cacheBuild: "20261022-PS11" },
+            css: { label: "CSSFontFace + Lapse", entry: "vendor/css/src/main.js", cachePage: "cache_css.html?v=20261022-01", manifest: "css.manifest", cacheKey: "tayson_cache_css_build", cacheBuild: "20261022-C11" },
+            lapse: { label: "Lapse", entry: "chain_lapse.js", cachePage: "cache_lapse.html?v=20261022-01", manifest: "lapse.manifest", cacheKey: "tayson_cache_lapse_build", cacheBuild: "20261022-L13" },
+            poops: { label: "Poops", entry: "chain_poops.js", cachePage: "cache_poops.html?v=20261022-01", manifest: "poops.manifest", cacheKey: "tayson_cache_poops_build", cacheBuild: "20261022-P13" }
+        },
+        manualFirmware: {
+            "7.00": "psfree",
+            "7.50": "psfree",
+            "7.51": "psfree",
+            "8.00": "psfree",
+            "8.50": "psfree",
+            "8.52": "psfree",
+            "9.00": "psfree",
+            "9.03": "psfree",
+            "9.50": "psfree",
+            "9.60": "psfree",
+            "10.00": "css",
+            "10.50": "css",
+            "11.00": "css",
+            "11.02": "css",
+            "11.50": "lapse",
+            "12.00": "lapse",
+            "12.02": "lapse",
+            "12.50": "poops",
+            "12.52": "poops",
+            "13.00": "poops"
         }
     };
     cfg.versionNumber = versionNumber;

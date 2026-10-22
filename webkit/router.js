@@ -7,12 +7,20 @@
     var familyEl = document.getElementById("status-family");
     var cacheEl = document.getElementById("status-cache");
     var config = window.TaysonHostConfig;
+    var MANUAL_KEY = "tayson_manual_fw";
     var cacheFrame = null;
     var cacheTimer = 0;
     var currentFirmware = "";
     var currentRoute = null;
     var currentFamily = null;
+    var manualFirmware = "";
+    var manualUaFailed = false;
     var started = false;
+
+    manualFirmware = readManualFirmware();
+    if (manualFirmware && !applyManualUserAgent(manualFirmware)) {
+        manualUaFailed = true;
+    }
 
     function setStatus(message, state) {
         if (!statusEl) return;
@@ -72,8 +80,117 @@
         return currentFamily ? currentFamily.cacheKey + "_activation" : "";
     }
 
+    function readManualFirmware() {
+        var value = readSession(MANUAL_KEY);
+        var route;
+        if (!value) return "";
+        route = config && config.resolveRoute ? config.resolveRoute(value) : null;
+        if (!config || !config.manualFirmware || !config.manualFirmware[value] ||
+            !route || !route.verified || config.manualFirmware[value] !== route.family) {
+            removeSession(MANUAL_KEY);
+            return "";
+        }
+        return value;
+    }
+
+    function canonicalUserAgent(version) {
+        return "Mozilla/5.0 (PlayStation 4 " + version +
+            ") AppleWebKit/537.78.2 (KHTML, like Gecko)";
+    }
+
+    function applyManualUserAgent(version) {
+        var ua = canonicalUserAgent(version);
+        function define(target) {
+            Object.defineProperty(target, "userAgent", {
+                configurable: true,
+                get: function () { return ua; }
+            });
+        }
+        try {
+            define(navigator);
+        } catch (e) {
+            try {
+                var proto = Object.getPrototypeOf(navigator);
+                if (!proto || proto === Object.prototype) return false;
+                define(proto);
+            } catch (e2) {
+                return false;
+            }
+        }
+        try { return navigator.userAgent === ua; } catch (e3) { return false; }
+    }
+
+    function setManualStatus(message, active) {
+        var element = document.getElementById("manual-status");
+        var manual = message || (manualFirmware ? "manual · " + manualFirmware : "automatic detection");
+        if (!element) return;
+        element.textContent = manual;
+        element.className = "manual-status" + (active || (manualFirmware && !message) ? " active" : "");
+    }
+
+    function focusManual() {
+        var select = document.getElementById("manual-select");
+        if (!select) return;
+        try { select.focus(); } catch (e) {}
+    }
+
+    function initManualControls() {
+        var select = document.getElementById("manual-select");
+        var apply = document.getElementById("manual-apply");
+        var auto = document.getElementById("manual-auto");
+        var families = ["psfree", "css", "lapse", "poops"];
+        var i, version, group, option;
+
+        if (!select || !config || !config.manualFirmware) return;
+
+        for (i = 0; i < families.length; i++) {
+            if (!config.families || !config.families[families[i]]) continue;
+            group = document.createElement("optgroup");
+            group.label = config.families[families[i]].label;
+            for (version in config.manualFirmware) {
+                if (!Object.prototype.hasOwnProperty.call(config.manualFirmware, version)) continue;
+                if (config.manualFirmware[version] !== families[i]) continue;
+                option = document.createElement("option");
+                option.value = version;
+                option.textContent = "FW " + version;
+                group.appendChild(option);
+            }
+            if (group.childNodes.length) select.appendChild(group);
+        }
+
+        if (manualFirmware) select.value = manualFirmware;
+        setManualStatus();
+
+        if (apply) {
+            apply.onclick = function () {
+                var value = select.value;
+                var route = value && config.resolveRoute ? config.resolveRoute(value) : null;
+                if (!value || !config.manualFirmware[value] ||
+                    !route || !route.verified || config.manualFirmware[value] !== route.family) {
+                    setManualStatus("unsupported selection", true);
+                    return;
+                }
+                if (!writeSession(MANUAL_KEY, value)) {
+                    setManualStatus("session storage unavailable", true);
+                    return;
+                }
+                setManualStatus("reloading with " + value, true);
+                window.location.reload();
+            };
+        }
+
+        if (auto) {
+            auto.onclick = function () {
+                removeSession(MANUAL_KEY);
+                window.location.reload();
+            };
+        }
+    }
+
     function firmware() {
-        var m = (navigator.userAgent || "").match(/PlayStation 4[ \/](\d+)\.(\d+)/i);
+        var m;
+        if (manualFirmware) return manualFirmware;
+        m = (navigator.userAgent || "").match(/PlayStation 4[ \/](\d+)\.(\d+)/i);
         return m ? m[1] + "." + m[2] : "";
     }
 
@@ -261,11 +378,23 @@
         }
 
         currentFirmware = firmware();
+        if (manualUaFailed) {
+            setDetail(firmwareEl, currentFirmware || "Manual", "warning");
+            setDetail(familyEl, "Unavailable", "error");
+            setCacheDetail("Not applicable");
+            setStatus(
+                "Manual firmware override could not be applied · choose Automatic and reopen the host.",
+                "error"
+            );
+            focusManual();
+            return;
+        }
         if (!currentFirmware) {
             setDetail(firmwareEl, "Not a PS4", "error");
             setDetail(familyEl, "None", "error");
             setCacheDetail("Not applicable");
             setStatus("This page is for PlayStation 4 only.", "error");
+            focusManual();
             return;
         }
 
@@ -276,6 +405,7 @@
             setDetail(familyEl, "Unsupported", "error");
             setCacheDetail("Not applicable");
             setStatus("PS4 " + currentFirmware + " · unsupported firmware.", "error");
+            focusManual();
             return;
         }
 
@@ -334,9 +464,14 @@
         startExploit();
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", start, false);
-    } else {
+    function boot() {
+        initManualControls();
         start();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot, false);
+    } else {
+        boot();
     }
 }());

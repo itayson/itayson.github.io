@@ -1,16 +1,16 @@
 CACHE MANIFEST
-# Tayson Poops cache 20260906-P12
+# Tayson Poops cache 20261022-P13
 
 CACHE:
 index.html
-host-config.js?v=20260906-22
-router.js?v=20260906-22
+host-config.js?v=20261022-01
+router.js?v=20261022-01
 style.css
 diagnostics.html
 recovery.html
 self-test.html
 licenses.html
-cache_poops.html?v=20260906-22
+cache_poops.html?v=20261022-01
 chain_poops.js
 core.js?v=10
 mem.js

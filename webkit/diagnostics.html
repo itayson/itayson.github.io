@@ -27,6 +27,7 @@
             <div class="diagnostic-row"><span>Runtime profile</span><strong id="diag-runtime">Checking...</strong></div>
             <div class="diagnostic-row"><span>Device</span><strong id="diag-device">Checking...</strong></div>
             <div class="diagnostic-row"><span>Firmware</span><strong id="diag-fw">Checking...</strong></div>
+            <div class="diagnostic-row"><span>Firmware source</span><strong id="diag-source">Checking...</strong></div>
             <div class="diagnostic-row"><span>Family</span><strong id="diag-family">Checking...</strong></div>
             <div class="diagnostic-row"><span>Compatibility</span><strong id="diag-tier">Checking...</strong></div>
             <div class="diagnostic-row"><span>Family cache</span><strong id="diag-cache">Checking...</strong></div>
@@ -49,16 +50,23 @@
     </main>
 </div>
 
-<script src="host-config.js?v=20260906-22"></script>
+<script src="host-config.js?v=20261022-01"></script>
 <script>
 (function () {
     "use strict";
 
     var config = window.TaysonHostConfig;
     var LAST_ERROR_KEY = "tayson_last_recovery_code";
+    var MANUAL_KEY = "tayson_manual_fw";
     var ua = navigator.userAgent || "";
     var match = ua.match(/PlayStation 4[ \/](\d+)\.(\d+)/i);
-    var fw = match ? match[1] + "." + match[2] : null;
+    var manual = "";
+    var fw;
+    try { manual = window.sessionStorage.getItem(MANUAL_KEY) || ""; } catch (e) {}
+    if (manual && (!config || !config.manualFirmware || !config.manualFirmware[manual])) {
+        manual = "";
+    }
+    fw = manual || (match ? match[1] + "." + match[2] : null);
     var route = config && config.resolveRoute && fw ? config.resolveRoute(fw) : null;
     var family = route && config.families ? config.families[route.family] : null;
 
@@ -77,6 +85,7 @@
     set("diag-runtime", config && config.runtimeProfile === "low-memory" ? "Low-memory" : "Standard");
     set("diag-device", fw ? "PlayStation 4" : "Not a PS4");
     set("diag-fw", fw || "Unknown");
+    set("diag-source", manual ? "Manual override" : (match ? "Detected" : "Unknown"));
     set("diag-family", family ? family.label : (route ? route.family : "None"));
 
     if (route && route.verified) {

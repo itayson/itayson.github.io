@@ -1,16 +1,16 @@
 CACHE MANIFEST
-# Tayson PSFree legacy cache 20260906-PS10
+# Tayson PSFree legacy cache 20261022-PS11
 
 CACHE:
 index.html
-host-config.js?v=20260906-22
-router.js?v=20260906-22
+host-config.js?v=20261022-01
+router.js?v=20261022-01
 style.css
 diagnostics.html
 recovery.html
 self-test.html
 licenses.html
-cache_psfree.html?v=20260906-22
+cache_psfree.html?v=20261022-01
 payload.bin
 vendor/psfree/alert.mjs
 vendor/psfree/config.mjs

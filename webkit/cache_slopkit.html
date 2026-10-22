@@ -26,8 +26,12 @@
 (function () {
     var config = window.TaysonHostConfig;
     var msgs = document.getElementById("msgs");
-    var match = (navigator.userAgent || "").match(/PlayStation 4[ \/](\d+)\.(\d+)/i);
-    var fw = match ? match[1] + "." + match[2] : "";
+    var manual = "";
+    var match;
+    try { manual = window.sessionStorage.getItem("tayson_manual_fw") || ""; } catch (e) {}
+    if (manual && (!config || !config.manualFirmware || !config.manualFirmware[manual])) manual = "";
+    match = (navigator.userAgent || "").match(/PlayStation 4[ \/](\d+)\.(\d+)/i);
+    var fw = manual || (match ? match[1] + "." + match[2] : "");
     var route = config && config.resolveRoute ? config.resolveRoute(fw) : null;
     var family = route && config.families ? config.families[route.family] : null;
 
