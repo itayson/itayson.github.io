@@ -14,10 +14,36 @@
 <section aria-labelledby="catalog"><h2 id="catalog">Projetos Homebrew Enabler</h2><p>Consulte os lançamentos e a documentação dos desenvolvedores. Os links abaixo não ativam nem instalam os HENs.</p>
 <div class="grid">
 <article class="item"><h3>GoldHEN</h3><p class="tag">PS4 · Projeto de referência · versão do host não identificada</p><a class="action" href="https://github.com/GoldHEN/GoldHEN">Projeto oficial</a> <a class="action" href="https://github.com/GoldHEN/GoldHEN/releases">Lançamentos</a></article>
-<article class="item"><h3>PS4HEN</h3><p class="tag">PS4 · Scene Collective · firmware 12.02 não confirmado</p><a class="action" href="https://github.com/Scene-Collective/ps4-hen">Projeto oficial</a> <a class="action" href="https://github.com/Scene-Collective/ps4-hen/releases">Lançamentos</a></article>
+<article class="item"><h3>PS4HEN</h3><p class="tag">PS4 · v2.2.0 Beta · suporte declarado de 5.05 a 12.02</p><a class="action" href="https://github.com/Scene-Collective/ps4-hen">Projeto oficial</a> <a class="action" href="https://github.com/Scene-Collective/ps4-hen/releases">Lançamentos</a></article>
 <article class="item"><h3>nexHEN v1.05</h3><p class="tag">PS4: 4.74 a 14.04 segundo o projeto · 12.02 não testado neste host</p><a class="action" href="https://github.com/ItsJokerZz/nexHEN">Projeto oficial</a> <a class="action" href="https://github.com/ItsJokerZz/nexHEN/releases/tag/v1.05">Notas da versão</a></article>
 <article class="item"><h3>MaxHEN v1.0.93</h3><p class="tag">PS4: 5.05 a 13.00 segundo o projeto · 12.02 não testado neste host</p><a class="action" href="https://github.com/EzioRamesha/MaxHEN">Projeto oficial</a> <a class="action" href="https://github.com/EzioRamesha/MaxHEN/releases/tag/v1.0.93">Notas da versão</a></article>
 </div></section>
 <p class="notice">Firmware-alvo: 12.02. A compatibilidade de cada versão precisa ser verificada. Não carregue HENs diferentes na mesma sessão. O catálogo não substitui os arquivos nem o método de carregamento do host existente.</p>
-<section class="panel" aria-labelledby="verification"><h2 id="verification">Validação e segurança</h2><p>Informações consultadas em 10/12/2026. Compatibilidade declarada pelos projetos não equivale a teste físico. O host original usa um arquivo BIN; arquivos ELF não são equivalentes. Não foram distribuídos binários alternativos nesta página.</p><p>Antes de experimentar uma alternativa, consulte os requisitos do projeto, faça backup dos saves e não misture HENs na mesma sessão.</p></section><footer>Tayson Host · Catálogo de projetos independentes, sem redistribuição de binários.</footer>
-</main></body></html>
+<section class="panel" aria-labelledby="verification"><h2 id="verification">Validação e segurança</h2><p>Informações consultadas em 10/12/2026. Compatibilidade declarada pelos projetos não equivale a teste físico. O host original usa um arquivo BIN; arquivos ELF não são equivalentes. Não foram distribuídos binários alternativos nesta página.</p><p>Antes de experimentar uma alternativa, consulte os requisitos do projeto, faça backup dos saves e não misture HENs na mesma sessão.</p></section><section class="panel" aria-labelledby="diagnostico"><h2 id="diagnostico">Verificação local de arquivos</h2><p>Confira o tipo e o SHA-256 de um arquivo no Chrome do Android. Nenhum arquivo é enviado ou executado. A assinatura não comprova compatibilidade, segurança nem funcionamento.</p><label for="verify-file">Arquivo BIN ou ELF</label><br><input id="verify-file" type="file" style="max-width:100%;margin:10px 0" accept=".bin,.elf,application/octet-stream"><br><label for="expected-hash">SHA-256 esperado (opcional)</label><br><input id="expected-hash" type="text" maxlength="64" autocomplete="off" spellcheck="false" style="width:100%;padding:9px;background:#0b0f14;color:#fff;border:1px solid #344356;border-radius:6px"><button id="use-maxhen" type="button" class="action">Usar SHA-256 oficial do MaxHEN PS4 v1.0.93</button><br><button id="verify" type="button" class="action">Verificar arquivo</button><p id="verify-output" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere">Selecione um arquivo.</p><p>SHA-256 oficial do MaxHEN PS4 v1.0.93: <code style="overflow-wrap:anywhere">5997677c3a561bfa548f044d98d6a123f3f509323bf138decab8b88501b3762c</code></p><p><a class="action" href="https://github.com/EzioRamesha/MaxHEN/releases/tag/v1.0.93">Fonte do hash</a></p></section><footer>Tayson Host · Catálogo de projetos independentes, sem redistribuição de binários.</footer>
+</main><script>
+(function(){
+var file=document.getElementById('verify-file'), expected=document.getElementById('expected-hash'), output=document.getElementById('verify-output'), button=document.getElementById('verify');
+function identify(b){return b.length>=4&&b[0]===127&&b[1]===69&&b[2]===76&&b[3]===70?"ELF":"Sem assinatura ELF (formato não identificado)";}
+document.getElementById('use-maxhen').onclick=function(){expected.value='5997677c3a561bfa548f044d98d6a123f3f509323bf138decab8b88501b3762c';};
+button.onclick=function(){
+var selected=file.files[0], hash=expected.value.trim().toLowerCase();
+if(!selected){output.textContent='Selecione um arquivo.';return;}
+if(hash&&!/^[0-9a-f]{64}$/.test(hash)){output.textContent='SHA-256 esperado inválido: use 64 caracteres hexadecimais.';return;}
+if(selected.size===0||selected.size>64*1024*1024){output.textContent='Arquivo vazio ou acima do limite de 64 MiB.';return;}
+if(!window.crypto||!window.crypto.subtle||!window.FileReader){output.textContent='Use o Chrome atualizado em HTTPS para verificar o arquivo.';return;}
+button.disabled=true;output.textContent='Verificando...';
+var reader=new FileReader();
+reader.onerror=function(){output.textContent='Não foi possível ler o arquivo.';button.disabled=false;};
+reader.onload=function(){
+var bytes=new Uint8Array(reader.result), type=identify(bytes);
+window.crypto.subtle.digest('SHA-256',reader.result).then(function(result){
+var a=new Uint8Array(result), hex='';
+for(var i=0;i<a.length;i++){hex+=('0'+a[i].toString(16)).slice(-2);}
+output.textContent='Arquivo: '+selected.name+'\nTamanho: '+selected.size+' bytes\nFormato: '+type+'\nSHA-256: '+hex+(hash?'\nComparação: '+(hex===hash?'Correspondente':'Diferente'):'\nSem hash de referência para comparação');
+button.disabled=false;
+},function(){output.textContent='Falha ao calcular SHA-256.';button.disabled=false;});
+};
+reader.readAsArrayBuffer(selected);
+};
+})();
+</script></body></html>
